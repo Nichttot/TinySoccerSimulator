@@ -868,9 +868,7 @@ function confirmSimulation(){
   pendingSim.onConfirm();
   closeSimModal();
 }
-document.getElementById('simModal').addEventListener('click',e=>{
-  if(e.target===document.getElementById('simModal')) closeSimModal();
-});
+/* La ventana de simulación solo se cierra con Confirmar o Cancelar (no al hacer clic fuera). */
 
 
 /* ==================== GRUPOS Y STANDINGS ==================== */
@@ -1428,7 +1426,11 @@ function renderConfedDetail(){
     btn.textContent='Sortear grupos e iniciar torneo';
     btn.disabled=c.teams.length<3;
     btn.onclick=()=>{
-      c.groups=makeGroups(c.teams);
+      // Campeón actual (ganador de la última edición) → primer equipo del Grupo A
+      const campeonActual=(c.history&&c.history.length)?c.history[c.history.length-1].champion:null;
+      const fijos={};
+      if(campeonActual && c.teams.includes(campeonActual)) fijos[0]=campeonActual;
+      c.groups=makeGroups(c.teams,null,fijos);
       c.phase='groups';
       c.knockout=null;
       c.champion=null;
